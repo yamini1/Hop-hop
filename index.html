@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hop Hop 🦘</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Comic Sans MS', 'Chalkboard SE', 'Comic Neue', cursive;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+            padding: 10px;
+        }
+
+        .game-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            height: 400px;
+            background: linear-gradient(to bottom, #87CEEB 0%, #E0F6FF 100%);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            border: 5px solid white;
+        }
+
+        @media (max-width: 768px) {
+            .game-container {
+                height: 300px;
+                border-radius: 15px;
+                border: 3px solid white;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 5px;
+            }
+            
+            .game-container {
+                height: 250px;
+                border-radius: 10px;
+            }
+        }
+
+        .ground {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 80px;
+            background: linear-gradient(to bottom, #90EE90 0%, #228B22 100%);
+            border-top: 4px solid #32CD32;
+        }
+
+        @media (max-width: 768px) {
+            .ground {
+                height: 60px;
+                border-top: 3px solid #32CD32;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .ground {
+                height: 50px;
+                border-top: 2px solid #32CD32;
+            }
+        }
+
+        .player {
+            position: absolute;
+            bottom: 80px;
+            left: 100px;
+            width: 40px;
+            height: 40px;
+            font-size: 40px;
+            transition: bottom 0.1s;
+            z-index: 10;
+        }
+
+        @media (max-width: 768px) {
+            .player {
+                bottom: 60px;
+                left: 60px;
+                width: 35px;
+                height: 35px;
+                font-size: 35px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .player {
+                bottom: 50px;
+                left: 40px;
+                width: 30px;
+                height: 30px;
+                font-size: 30px;
+            }
+        }
+
+        .obstacle {
+            position: absolute;
+            bottom: 80px;
+            width: 40px;
+            height: 40px;
+            font-size: 35px;
+            animation: slide 2.5s linear infinite;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        @keyframes slide {
+            from {
+                right: -50px;
+            }
+            to {
+                right: 820px;
+            }
+        }
+
+        .score-board {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 15px 25px;
+            border-radius: 15px;
+            font-size: 20px;
+            font-weight: bold;
+            color: #667eea;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            z-index: 100;
+        }
+
+        .score-label {
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+
+        @media (max-width: 768px) {
+            .score-board {
+                padding: 10px 20px;
+                font-size: 16px;
+                top: 10px;
+                left: 10px;
+            }
+            
+            .score-label {
+                font-size: 22px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .score-board {
+                padding: 8px 15px;
+                font-size: 14px;
+            }
+            
+            .score-label {
+                font-size: 18px;
+            }
+        }
+
+        .instructions {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 10px 20px;
+            border-radius: 15px;
+            font-size: 16px;
+            color: #764ba2;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            z-index: 100;
+        }
+
+        @media (max-width: 768px) {
+            .instructions {
+                font-size: 14px;
+                padding: 8px 15px;
+                top: 10px;
+                right: 10px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .instructions {
+                font-size: 11px;
+                padding: 5px 10px;
+                top: auto;
+                bottom: 60px;
+                right: 10px;
+                left: auto;
+            }
+        }
+
+        .game-over {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 30px 50px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            display: none;
+            z-index: 200;
+            max-width: 90%;
+        }
+
+        .game-over h2 {
+            font-size: 36px;
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .game-over p {
+            font-size: 20px;
+            color: #764ba2;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .game-over {
+                padding: 25px 40px;
+            }
+            
+            .game-over h2 {
+                font-size: 28px;
+            }
+            
+            .game-over p {
+                font-size: 18px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .game-over {
+                padding: 20px 30px;
+            }
+            
+            .game-over h2 {
+                font-size: 24px;
+                margin-bottom: 10px;
+            }
+            
+            .game-over p {
+                font-size: 16px;
+                margin-bottom: 15px;
+            }
+        }
+
+        .restart-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 20px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: bold;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            transition: transform 0.2s;
+        }
+
+        .restart-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .restart-btn:active {
+            transform: scale(0.95);
+        }
+
+        @media (max-width: 768px) {
+            .restart-btn {
+                padding: 12px 35px;
+                font-size: 18px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .restart-btn {
+                padding: 10px 30px;
+                font-size: 16px;
+            }
+        }
+
+        .clouds {
+            position: absolute;
+            top: 50px;
+            width: 100%;
+            height: 100px;
+            pointer-events: none;
+        }
+
+        .cloud {
+            position: absolute;
+            font-size: 40px;
+            animation: float 15s linear infinite;
+            opacity: 0.7;
+        }
+
+        @keyframes float {
+            from {
+                left: -100px;
+            }
+            to {
+                left: 850px;
+            }
+        }
+
+        .confetti {
+            position: absolute;
+            font-size: 30px;
+            pointer-events: none;
+            z-index: 50;
+            animation: confettiFall 1s ease-out forwards;
+        }
+
+        @keyframes confettiFall {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(200px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        .bonus-text {
+            position: absolute;
+            font-size: 24px;
+            font-weight: bold;
+            color: #FFD700;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            pointer-events: none;
+            z-index: 60;
+            animation: floatUp 1s ease-out forwards;
+        }
+
+        @keyframes floatUp {
+            0% {
+                transform: translateY(0);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100px);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="clouds">
+            <div class="cloud" style="top: 10px; animation-delay: 0s;">☁️</div>
+            <div class="cloud" style="top: 40px; animation-delay: 5s;">☁️</div>
+            <div class="cloud" style="top: 20px; animation-delay: 10s;">☁️</div>
+        </div>
+        
+        <div class="score-board">
+            <div class="score-label">Score: <span id="score">0</span> ⭐</div>
+        </div>
+        
+        <div class="instructions">
+            Press SPACE or Click to Jump! 🦘
+        </div>
+        
+        <div class="player" id="player"></div>
+        
+        <div class="ground"></div>
+        
+        <div class="game-over" id="gameOver">
+            <h2>Oopsies 🤭</h2>
+            <p>Final Score: <span id="finalScore">0</span></p>
+            <button class="restart-btn" onclick="restartGame()">Try again 🤧</button>
+        </div>
+    </div>
+
+    <script>
+        const player = document.getElementById('player');
+        const gameContainer = document.querySelector('.game-container');
+        const scoreDisplay = document.getElementById('score');
+        const gameOverDiv = document.getElementById('gameOver');
+        const finalScoreDisplay = document.getElementById('finalScore');
+        
+        let isJumping = false;
+        let score = 0;
+        let gameRunning = true;
+        let obstacleInterval;
+        let obstacles = [];
+        let gameSpeed = 3000; // Start slow (3 seconds between obstacles)
+        let minSpeed = 1200; // Fastest speed (1.2 seconds between obstacles)
+        let speedIncreaseRate = 100; // Decrease interval by 100ms each time
+        
+        const playerCharacters = ['🐥', '🐶'];
+        
+        const obstacleTypes = [
+            { emoji: '🌵', points: 1, bonus: false },
+            { emoji: '🪨', points: 1, bonus: false },
+            { emoji: '🌲', points: 2, bonus: false },
+            { emoji: '🍄', points: 2, bonus: false },
+            { emoji: '🌺', points: 3, bonus: true }
+        ];
+        
+        player.textContent = playerCharacters[Math.floor(Math.random() * playerCharacters.length)];
+        
+        function jump() {
+            if (isJumping || !gameRunning) return;
+            
+            isJumping = true;
+            const groundHeight = window.innerWidth <= 480 ? 50 : (window.innerWidth <= 768 ? 60 : 80);
+            let position = groundHeight;
+            const jumpHeight = window.innerWidth <= 480 ? 100 : (window.innerWidth <= 768 ? 120 : 150);
+            const jumpSpeed = 5;
+            
+            const upInterval = setInterval(() => {
+                if (position >= groundHeight + jumpHeight) {
+                    clearInterval(upInterval);
+                    
+                    const downInterval = setInterval(() => {
+                        if (position <= groundHeight) {
+                            clearInterval(downInterval);
+                            isJumping = false;
+                            position = groundHeight;
+                        }
+                        position -= jumpSpeed;
+                        player.style.bottom = position + 'px';
+                    }, 20);
+                }
+                position += jumpSpeed;
+                player.style.bottom = position + 'px';
+            }, 20);
+        }
+        
+        function createObstacle() {
+            if (!gameRunning) return;
+            
+            const obstacleType = obstacleTypes[Math.floor(Math.random() * obstacleTypes.length)];
+            
+            const obstacle = document.createElement('div');
+            obstacle.classList.add('obstacle');
+            obstacle.textContent = obstacleType.emoji;
+            obstacle.dataset.points = obstacleType.points;
+            obstacle.dataset.bonus = obstacleType.bonus;
+            gameContainer.appendChild(obstacle);
+            obstacles.push(obstacle);
+            
+            setTimeout(() => {
+                if (obstacle.parentNode) {
+                    obstacle.remove();
+                }
+                obstacles = obstacles.filter(o => o !== obstacle);
+            }, 2500);
+        }
+        
+        function increaseSpeed() {
+            if (gameSpeed > minSpeed) {
+                clearInterval(obstacleInterval);
+                gameSpeed = Math.max(minSpeed, gameSpeed - speedIncreaseRate);
+                obstacleInterval = setInterval(createObstacle, gameSpeed);
+            }
+        }
+        
+        function createConfetti(x, y, isBonus) {
+            const confettiEmojis = ['🎉', '✨', '💫', '⭐', '🌟'];
+            const count = isBonus ? 15 : 8;
+            
+            for (let i = 0; i < count; i++) {
+                const confetti = document.createElement('div');
+                confetti.classList.add('confetti');
+                confetti.textContent = confettiEmojis[Math.floor(Math.random() * confettiEmojis.length)];
+                confetti.style.left = (x + Math.random() * 60 - 30) + 'px';
+                confetti.style.top = y + 'px';
+                confetti.style.animationDelay = (Math.random() * 0.3) + 's';
+                gameContainer.appendChild(confetti);
+                
+                setTimeout(() => confetti.remove(), 1000);
+            }
+        }
+        
+        function showBonusText(x, y, points, isBonus) {
+            const bonusText = document.createElement('div');
+            bonusText.classList.add('bonus-text');
+            bonusText.textContent = isBonus ? `+${points * 2} ⭐⭐ AMAZING!` : `+${points} ⭐`;
+            bonusText.style.left = x + 'px';
+            bonusText.style.top = y + 'px';
+            gameContainer.appendChild(bonusText);
+            
+            setTimeout(() => bonusText.remove(), 1000);
+        }
+        
+        function checkCollisionAndJump() {
+            if (!gameRunning) return;
+            
+            const playerRect = player.getBoundingClientRect();
+            
+            for (let obstacle of obstacles) {
+                const obstacleRect = obstacle.getBoundingClientRect();
+                
+                const isColliding = (
+                    playerRect.left < obstacleRect.right &&
+                    playerRect.right > obstacleRect.left &&
+                    playerRect.bottom > obstacleRect.top &&
+                    playerRect.top < obstacleRect.bottom
+                );
+                
+                if (isColliding) {
+                    endGame();
+                    return;
+                }
+                
+                const playerBottom = parseInt(player.style.bottom) || 80;
+                const isAboveObstacle = playerBottom > 130;
+                const isPassingOver = (
+                    playerRect.left < obstacleRect.right &&
+                    playerRect.right > obstacleRect.left &&
+                    isAboveObstacle
+                );
+                
+                if (isPassingOver && !obstacle.dataset.jumped) {
+                    obstacle.dataset.jumped = 'true';
+                    const points = parseInt(obstacle.dataset.points);
+                    const isBonus = obstacle.dataset.bonus === 'true';
+                    const finalPoints = isBonus ? points * 2 : points;
+                    
+                    score += finalPoints;
+                    scoreDisplay.textContent = score;
+                    
+                    // Increase speed every 5 successful jumps
+                    if (score % 10 === 0) {
+                        increaseSpeed();
+                    }
+                    
+                    createConfetti(obstacleRect.left, obstacleRect.top, isBonus);
+                    showBonusText(obstacleRect.left, obstacleRect.top - 50, points, isBonus);
+                }
+            }
+        }
+        
+        function endGame() {
+            gameRunning = false;
+            clearInterval(obstacleInterval);
+            finalScoreDisplay.textContent = score;
+            gameOverDiv.style.display = 'block';
+            
+            obstacles.forEach(obs => obs.remove());
+            obstacles = [];
+        }
+        
+        function restartGame() {
+            gameRunning = true;
+            score = 0;
+            gameSpeed = 3000; // Reset to slow speed
+            scoreDisplay.textContent = score;
+            gameOverDiv.style.display = 'none';
+            obstacles = [];
+            
+            player.textContent = playerCharacters[Math.floor(Math.random() * playerCharacters.length)];
+            
+            const existingObstacles = document.querySelectorAll('.obstacle');
+            existingObstacles.forEach(obs => obs.remove());
+            
+            startGame();
+        }
+        
+        function startGame() {
+            obstacleInterval = setInterval(createObstacle, gameSpeed);
+            setInterval(checkCollisionAndJump, 10);
+        }
+        
+        document.addEventListener('keydown', (e) => {
+            if (e.code === 'Space') {
+                e.preventDefault();
+                jump();
+            }
+        });
+        
+        gameContainer.addEventListener('click', jump);
+        
+        startGame();
+    </script>
+</body>
+</html>
